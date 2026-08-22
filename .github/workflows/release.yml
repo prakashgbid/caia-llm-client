@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    name: Build Wheel and SDist
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+      - name: Build distributions
+        run: python -m build --wheel --sdist
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+  publish:
+    name: Publish to PyPI
+    needs: build
+    if: github.repository == 'prakashgbid/caia-llm-client' && github.event.repository.organization.name == 'prakashgbid' && github.event.repository.name == 'caia-llm-client' && github.event.repository.owner.login == 'prakashgbid' && github.event.repository.default_branch == 'main' && github.event.ref_type == 'tag' && env.PYPI_TRUSTED_PUBLISHER == 'enabled'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@v1.4.1
